@@ -106,7 +106,7 @@ const s = StyleSheet.create({
   resultBox:    { margin:14, backgroundColor:C.purple, borderRadius:14, borderWidth:0.5, borderColor:C.gold, padding:16 },
   resultTitle:  { fontSize:16, color:C.gold, fontWeight:'500', marginBottom:8 },
   resultBody:   { fontSize:14, color:'#a08ab0', lineHeight:22 },
-  dayCell:      { width:42, height:42, borderRadius:8, alignItems:'center', justifyContent:'center', borderWidth:0.5 },
+  lunarCell:    { height:46, borderRadius:8, alignItems:'center', justifyContent:'center', borderWidth:0.5 },
   shlokaCard:   { backgroundColor:C.bgCard, borderWidth:0.5, borderColor:C.border, borderRadius:14, padding:16, marginBottom:12 },
   lunarDayCard: { marginHorizontal:16, marginBottom:10, backgroundColor:C.bgCard, borderRadius:14, borderWidth:1, padding:14 },
   lunarDayHeader:{ marginBottom:8 },

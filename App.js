@@ -506,7 +506,7 @@ function InnerApp() {
         const sr = config.sunriseMin;
         const cycleDur = isGhatika ? 120 : 60;
         const seq = isGhatika ? TATTVAS_GHATIKA : TATTVAS_CLASSIC;
-        const lunarNow = getLunarDay();
+        const lunarNow = getLunarDay(config.sunriseMin);
         const startNadi = (LUNAR_DAYS.find(d => d.day === lunarNow.day) || LUNAR_DAYS[0]).nadi;
 
         // Helper: compute nadi at a given offset (minutes from now).
@@ -525,8 +525,8 @@ function InnerApp() {
         // Helper: compute tattva at a given offset
         const tattvaAt = (offsetMin) => {
           const mFromSR = nowMin + offsetMin - sr;
-          if (mFromSR < 0) return seq[0];
-          const pos = ((mFromSR % cycleDur) + cycleDur) % cycleDur;
+          // Before sunrise, continue yesterday's cycle
+          const pos = (((mFromSR % 1440) + 1440) % 1440) % cycleDur;
           let elapsed = 0;
           for (const t of seq) { elapsed += isGhatika ? t.ghatika : t.classic; if (pos < elapsed) return t; }
           return seq[seq.length-1];
@@ -679,7 +679,7 @@ function InnerApp() {
   const screens = {
     home:     <HomeScreen config={config} isGhatika={isGhatika} manualSvara={manualSvara} hasFullAccess={hasFullAccess}/>,
     svara:    <SvaraScreen picked={manualSvara} setPicked={setManualSvara}/>,
-    lunar:    <LunarScreen/>,
+    lunar:    <LunarScreen config={config}/>,
     timeline: <TimelineScreen config={config} isGhatika={isGhatika}/>,
     settings: <SettingsScreen config={config} setConfig={setConfig} isGhatika={isGhatika} setIsGhatika={setIsGhatika}
                               isPremium={isPremium} iapPrice={iapPrice} iapBusy={iapBusy}

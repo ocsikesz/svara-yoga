@@ -39,13 +39,37 @@ function calcSunrise(lat, lng, altitude = 0, date = new Date()) {
   return { sunriseMin, sunsetMin, sunriseStr:toHHMM(times.sunrise), sunsetStr:toHHMM(times.sunset) };
 }
 
-function getLunarDay() {
-  const synodicMonth = 29.53058867;
-  const knownNewMoon = new Date('2024-01-11T11:57:00Z');
-  const diffDays = (new Date() - knownNewMoon) / 86400000;
-  const dayInCycle = ((diffDays % synodicMonth) + synodicMonth) % synodicMonth;
-  if (dayInCycle < 15) return { day:Math.floor(dayInCycle)+1, paksha:'shukla' };
-  return { day:Math.floor(dayInCycle-15)+1, paksha:'krishna' };
+// Moon–Sun elongation in degrees [0, 360): 0 = new moon, 180 = full moon.
+// Main periodic terms from Meeus, "Astronomical Algorithms" (error < 0.1°,
+// i.e. a tithi boundary is off by at most ~10 minutes).
+function moonElongation(date) {
+  const T = (date.getTime()/86400000 + 2440587.5 - 2451545) / 36525;
+  const sin = deg => Math.sin(deg * Math.PI / 180);
+  const D  = 297.8501921 + 445267.1114034*T; // mean elongation
+  const M  = 357.5291092 +  35999.0502909*T; // Sun's mean anomaly
+  const Mm = 134.9633964 + 477198.8675055*T; // Moon's mean anomaly
+  const F  =  93.2720950 + 483202.0175233*T; // Moon's argument of latitude
+  const moon = 6.288774*sin(Mm) + 1.274027*sin(2*D-Mm) + 0.658314*sin(2*D)
+    + 0.213618*sin(2*Mm) - 0.185116*sin(M) - 0.114332*sin(2*F)
+    + 0.058793*sin(2*D-2*Mm) + 0.057066*sin(2*D-M-Mm) + 0.053322*sin(2*D+Mm)
+    + 0.045758*sin(2*D-M) - 0.040923*sin(M-Mm) - 0.034720*sin(D)
+    - 0.030383*sin(M+Mm) + 0.015327*sin(2*D-2*F);
+  const sun = 1.914602*sin(M) + 0.019993*sin(2*M) + 0.000289*sin(3*M);
+  return (((D + moon - sun) % 360) + 360) % 360;
+}
+
+// Tithi of a calendar day = the tithi running at that day's sunrise, which is
+// the convention printed panchang calendars use. One tithi = 12° of elongation.
+function getLunarDay(sunriseMin, date = new Date()) {
+  const sunrise = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, Math.round(sunriseMin));
+  const tithi = Math.floor(moonElongation(sunrise) / 12); // 0..29
+  return { day:(tithi % 15) + 1, paksha:tithi < 15 ? 'shukla' : 'krishna' };
+}
+
+// Day 15 is Purnima (full moon) in Shukla and Amavasya (new moon) in Krishna.
+function getTithiName(day, paksha) {
+  if (day === 15) return paksha === 'shukla' ? 'Purnima' : 'Amavasya';
+  return LUNAR_DAYS.find(d => d.day === day).name;
 }
 
 function getSvaraFromSunrise(sunriseMin, lunarDay, paksha) {
@@ -168,7 +192,8 @@ function getTattvaProgress(sunriseMin, isGhatika, tattva) {
   const nowMin = now.getHours()*60 + now.getMinutes() + now.getSeconds()/60;
   const minFromSunrise = nowMin - sunriseMin;
   const cycleDur = isGhatika ? 120 : 60;
-  const pos = minFromSunrise < 0 ? 0 : minFromSunrise % cycleDur;
+  // Before sunrise, roll back into yesterday's cycle (same as getTattvaFromSunrise)
+  const pos = (((minFromSunrise % 1440) + 1440) % 1440) % cycleDur;
   let elapsed = 0;
   for (const t of seq) {
     const dur = isGhatika ? t.ghatika : t.classic;
@@ -184,7 +209,7 @@ function getTattvaProgress(sunriseMin, isGhatika, tattva) {
 // ── SHARED HEADER ───────────────────────────────────────────────────────────
 
 export {
-  calcSunrise, getLunarDay,
+  calcSunrise, getLunarDay, getTithiName,
   getSvaraFromSunrise, getNextNadiChange,
   formatDuration,
   getTattvaFromSunrise, getTattvaTimeline, getTattvaProgress,

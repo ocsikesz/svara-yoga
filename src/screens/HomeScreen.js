@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, Image } from 'react-native';
 import { C, s, hd, td } from '../constants/theme';
-import { TATTVAS_CLASSIC, TATTVAS_GHATIKA, TATTVA_IMG, NADI_IMG, SHLOKAS, LUNAR_DAYS, RECOMMENDATIONS } from '../constants/data';
-import { getLunarDay, getSvaraFromSunrise, getNextNadiChange, formatDuration, getTattvaFromSunrise, getTattvaProgress } from '../utils/timeMath';
+import { TATTVAS_CLASSIC, TATTVAS_GHATIKA, TATTVA_IMG, NADI_IMG, SHLOKAS, RECOMMENDATIONS } from '../constants/data';
+import { getLunarDay, getTithiName, getSvaraFromSunrise, getNextNadiChange, formatDuration, getTattvaFromSunrise, getTattvaProgress } from '../utils/timeMath';
 import AppHeader from '../components/AppHeader';
 
 export default function HomeScreen({ config, isGhatika, manualSvara, hasFullAccess }) {
   const { sunriseMin, sunriseStr, sunsetStr, locationMode, sunriseMode } = config;
-  const lunar = getLunarDay();
+  const lunar = getLunarDay(sunriseMin);
   const [autoSvara,    setAutoSvara]    = useState(() => getSvaraFromSunrise(sunriseMin, lunar.day, lunar.paksha));
   const [activeTattva, setActiveTattva] = useState(() => getTattvaFromSunrise(sunriseMin, isGhatika));
   const [progress,     setProgress]     = useState(() => getTattvaProgress(sunriseMin, isGhatika, getTattvaFromSunrise(sunriseMin, isGhatika)));
@@ -16,7 +16,7 @@ export default function HomeScreen({ config, isGhatika, manualSvara, hasFullAcce
 
   useEffect(() => {
     const tick = () => {
-      const l = getLunarDay();
+      const l = getLunarDay(sunriseMin);
       const t = getTattvaFromSunrise(sunriseMin, isGhatika);
       setAutoSvara(getSvaraFromSunrise(sunriseMin, l.day, l.paksha));
       setActiveTattva(t);
@@ -72,7 +72,7 @@ export default function HomeScreen({ config, isGhatika, manualSvara, hasFullAcce
 
   return (
     <ScrollView style={{flex:1,backgroundColor:C.bg}}>
-      <AppHeader subtitle={`${lunar.paksha==='shukla'?'🌒 Shukla':'🌘 Krishna'} · ${(LUNAR_DAYS.find(d=>d.day===lunar.day)||{}).name || ('Day '+lunar.day)}`}/>
+      <AppHeader subtitle={`${lunar.paksha==='shukla'?'🌒 Shukla':'🌘 Krishna'} · ${getTithiName(lunar.day, lunar.paksha)}`}/>
 
       <View style={hd.sunBig}>
         <View style={hd.sunItem}>
