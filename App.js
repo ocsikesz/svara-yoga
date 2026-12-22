@@ -128,12 +128,25 @@ function InnerApp() {
     try {
       // IAP 15.x: getAvailablePurchases returns Purchase[] with productId (both platforms).
       const purchases = await getAvailablePurchases();
-      const owned = (purchases || []).some(p => p.productId === PREMIUM_SKU);
+      const mine = (purchases || []).filter(p => p.productId === PREMIUM_SKU);
+      // Pending payments (cash, slow cards, some UPI) are listed too, but must
+      // not unlock premium until Google confirms them.
+      const owned = mine.find(p => p.purchaseState === 'purchased');
       if (owned) {
+        // A payment confirmed while the app was closed is not acknowledged yet;
+        // Google refunds it after 3 days if we don't do it here.
+        if (!owned.isAcknowledgedAndroid) {
+          try { await finishTransaction({ purchase: owned, isConsumable: false }); }
+          catch (e) { console.log(`[IAP] acknowledge failed: ${e?.message || e}`); }
+        }
         await AsyncStorage.setItem('svaraPremium', 'true');
         setIsPremium(true);
         if (showAlert) Alert.alert('Restored', 'Your premium access is now active.');
         return true;
+      }
+      if (mine.some(p => p.purchaseState === 'pending')) {
+        if (showAlert) Alert.alert('Payment pending', 'Premium will unlock as soon as Google Play confirms your payment.');
+        return false;
       }
       if (showAlert) Alert.alert('No purchases found', 'There is no previous Svara Yoga premium purchase on this Google account.');
       return false;
@@ -204,8 +217,10 @@ function InnerApp() {
         purchaseUpdateSub = purchaseUpdatedListener(async (purchase) => {
           try {
             if (purchase?.productId !== PREMIUM_SKU) return;
-            // Android: purchaseStateAndroid 1 = purchased, 2 = pending, 0 = unspecified.
-            // Acknowledge regardless; finishTransaction is idempotent.
+            if (purchase.purchaseState === 'pending') {
+              Alert.alert('Payment pending', 'Premium will unlock as soon as Google Play confirms your payment.');
+              return;
+            }
             await finishTransaction({ purchase, isConsumable: false });
             await AsyncStorage.setItem('svaraPremium', 'true');
             setIsPremium(true);
