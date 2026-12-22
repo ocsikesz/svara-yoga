@@ -23,6 +23,8 @@ import LunarScreen from './src/screens/LunarScreen';
 import TimelineScreen from './src/screens/TimelineScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
+import LockedScreen from './src/screens/LockedScreen';
+import { maybeAskForReview } from './src/utils/reviewPrompt';
 
 // IAP product ID — must match the SKU created in Google Play Console.
 // Single non-consumable product (one-time premium unlock, no subscription).
@@ -94,6 +96,13 @@ function InnerApp() {
     return { daysSince, daysLeft, inTrial: daysLeft > 0 };
   })();
   const hasFullAccess = isPremium || trialInfo.inTrial;
+
+  // Ask for a Play review 20 s after opening, only while the user has full access.
+  useEffect(() => {
+    if (firstRunAt == null || !hasFullAccess) return;
+    const id = setTimeout(maybeAskForReview, 20000);
+    return () => clearTimeout(id);
+  }, [firstRunAt, hasFullAccess]);
 
   // ── IAP (PURCHASES) ─────────────────────────────────────────────────────────
   // One-time purchase product 'svara_premium' from Google Play. The flow:
@@ -676,11 +685,16 @@ function InnerApp() {
     };
   }, [notifReady, config.sunriseMin, isGhatika, JSON.stringify(config.notifs)]);
 
+  const lockedProps = { iapPrice, iapBusy, requestPremium, restorePremium };
   const screens = {
     home:     <HomeScreen config={config} isGhatika={isGhatika} manualSvara={manualSvara} hasFullAccess={hasFullAccess}/>,
     svara:    <SvaraScreen picked={manualSvara} setPicked={setManualSvara}/>,
-    lunar:    <LunarScreen config={config}/>,
-    timeline: <TimelineScreen config={config} isGhatika={isGhatika}/>,
+    lunar:    hasFullAccess
+      ? <LunarScreen config={config}/>
+      : <LockedScreen title="Lunar Guide" description="See each tithi of the month, its nadi, and what the tradition favours or avoids that day." {...lockedProps}/>,
+    timeline: hasFullAccess
+      ? <TimelineScreen config={config} isGhatika={isGhatika}/>
+      : <LockedScreen title="Tattwa Timeline" description="See the current tattva and the next ones, each with its exact time." {...lockedProps}/>,
     settings: <SettingsScreen config={config} setConfig={setConfig} isGhatika={isGhatika} setIsGhatika={setIsGhatika}
                               isPremium={isPremium} iapPrice={iapPrice} iapBusy={iapBusy}
                               requestPremium={requestPremium} restorePremium={restorePremium}/>,
