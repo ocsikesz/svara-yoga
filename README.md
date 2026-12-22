@@ -1,11 +1,67 @@
-# Sample Snack app
+<p align="center">
+  <img src="assets/logo-header.png" alt="Svara Yoga" width="520">
+</p>
 
-Open the `App.js` file to start writing some code. You can preview the changes directly on your phone or tablet by scanning the **QR code** or use the iOS or Android emulators. When you're done, click **Save** and share the link!
+<p align="center">
+  <b>Which nostril should be flowing right now, and what is this hour good for?</b><br>
+  A daily Swara Yoga companion for Android, based on the Shiva Svarodaya.
+</p>
 
-When you're ready to see everything that Expo provides (or if you want to use your own editor) you can **Download** your project and use it with [expo cli](https://docs.expo.dev/get-started/installation/#expo-cli)).
+<p align="center">
+  <a href="https://play.google.com/store/apps/details?id=com.ocsike.svarayoga"><img src="https://img.shields.io/badge/Get_it_on-Google_Play-0b5c63?style=for-the-badge&logo=googleplay&logoColor=white" alt="Get it on Google Play"></a>
+</p>
 
-All projects created in Snack are publicly available, so you can easily share the link to this project via link, or embed it on a web page with the `<>` button.
+---
 
-If you're having problems, you can tweet to us [@expo](https://twitter.com/expo) or ask in our [forums](https://forums.expo.dev/c/expo-dev-tools/61) or [Discord](https://chat.expo.dev/).
+Swara Yoga (also written Svara Yoga) is the traditional practice of observing which nostril the breath flows through and choosing activities to match. Svara calculates the expected nadi, tattva and tithi from **sunrise at your own location**, so you can compare them with your breath.
 
-Snack is Open Source. You can find the code on the [GitHub repo](https://github.com/expo/snack).
+## The three nadis
+
+| <img src="assets/ida.png" width="110" alt="Ida"> | <img src="assets/pingala.png" width="110" alt="Pingala"> | <img src="assets/shushumna.png" width="110" alt="Sushumna"> |
+| :---: | :---: | :---: |
+| **Ida** | **Pingala** | **Sushumna** |
+| Left nostril | Right nostril | Both nostrils |
+| Lunar, cooling | Solar, warming | Central, rare |
+
+## The five tattvas
+
+| <img src="assets/Prithvi.png" width="80" alt="Prithvi"> | <img src="assets/apas.png" width="80" alt="Apas"> | <img src="assets/tejas.png" width="80" alt="Tejas"> | <img src="assets/vayu.png" width="80" alt="Vayu"> | <img src="assets/akasha.png" width="80" alt="Akasha"> |
+| :---: | :---: | :---: | :---: | :---: |
+| **Prithvi** | **Apas** | **Tejas** | **Vayu** | **Akasha** |
+| Earth | Water | Fire | Air | Ether |
+
+## What the app shows
+
+- **Active nadi**, with the time of the next change
+- **Current tattva**, and a timeline of the ones that follow
+- **Lunar guide** with the tithi, its nadi and what the tradition favours or avoids that day
+- **Two tattva systems:** Classic (4 to 20 minutes per element) and Ghatika (24 minutes each)
+- **Notifications** when the nadi or the tattva changes, if you want them
+- **Your location** by GPS, from a list of cities or entered by hand
+- **A short breath check** to see which nostril is active for you now
+- **Short teachings** from the Shiva Svarodaya tradition, in plain English
+
+## Price
+
+Every feature is free for 10 days. After that, a **single payment** unlocks premium, with no subscription. Without it, the app still shows the active nadi and tattva.
+
+[**Try it on Google Play →**](https://play.google.com/store/apps/details?id=com.ocsike.svarayoga)
+
+## For developers
+
+Built with Expo SDK 54 and React Native 0.81. Sunrise times come from [SunCalc](https://github.com/mourner/suncalc).
+
+```bash
+npm install
+npx expo run:android
+```
+
+Purchases use native code, so the app needs a development build and does not run fully in Expo Go. Signed builds are made by the **Build Android APK** workflow in GitHub Actions.
+
+## Feedback
+
+Found a mistake, or do you practise Swara Yoga and see something differently? [Open an issue](https://github.com/ocsikesz/svara-yoga/issues).
+
+---
+
+<sub>Svara is made for spiritual study and personal practice. It is not medical advice.</sub>
